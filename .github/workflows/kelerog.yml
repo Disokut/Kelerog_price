@@ -2,7 +2,7 @@ name: Surveillance prix Kelerog
 
 on:
   schedule:
-    - cron: "*/5 * * * *"
+    - cron: "*/30 * * * *"   # filet de sécurité ; le déclenchement toutes les 5 min vient de cron-job.org
   workflow_dispatch:
 
 permissions:
