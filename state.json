@@ -1,6 +1,18 @@
 {
-  "prix1": 2.6,
-  "prix2": 2.574,
-  "dhs": "28.600",
-  "statut": "Achat"
+  "vente": {
+    "prix1": 2.6,
+    "prix2": 2.574,
+    "dhs": "28.600",
+    "statut": "Achat"
+  },
+  "echecs": {
+    "vente": 0,
+    "echange": 0
+  },
+  "echange": {
+    "achat_paye": 2.741,
+    "vente_recu": 2.94,
+    "fee": 0.75,
+    "k": 0.8
+  }
 }
