@@ -1,9 +1,9 @@
 {
   "vente": {
-    "prix1": 2.7,
-    "prix2": 2.673,
-    "dhs": "29.700",
-    "statut": "Achat"
+    "prix1": 3.095,
+    "prix2": 3.064,
+    "dhs": "34.045",
+    "statut": "Complet"
   },
   "echange": {
     "taux": 1.0028,
