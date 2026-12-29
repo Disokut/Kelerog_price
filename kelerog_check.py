@@ -2,14 +2,15 @@
 Tracker leskamas.com (lancé une fois par exécution, par GitHub Actions) :
 
 1. VENTE   : prix de rachat de Kelerog (page « Vendre des kamas »).
-2. ECHANGE : valeurs qui fixent le taux Kelerog -> Tiliwan (page « Échange de kamas »,
-             bloc JSON <script id="kx-ex-config">).
+2. ECHANGE : taux d'échange Kelerog -> Tiliwan, recalculé comme le fait le site
+             (bloc JSON <script id="kx-ex-config"> + formule de exchange.js).
 3. PANNE   : alerte si une des deux pages ne peut plus être lue plusieurs fois de suite.
 
 Les changements sont envoyés sur ntfy (secret NTFY_TOPIC). L'état est gardé dans state.json.
 """
 
 import json
+import math
 import os
 import re
 from datetime import datetime, timezone
@@ -70,9 +71,16 @@ def parser_vente(html):
     }
 
 
+def taux_echange(p, r, params):
+    """Même calcul que exchange.js : min(fee*vente_payé/vente_reçu, k*achat_payé/achat_reçu)."""
+    return min(
+        params["fee"] * p["sell"] / r["sell"],
+        params["k"] * p["buy"] / r["buy"],
+    )
+
+
 def parser_echange(html):
-    """Lit le JSON <script id="kx-ex-config"> : achat du serveur payé, vente du
-    serveur reçu, et les paramètres globaux (fee, k) qui entrent dans le taux."""
+    """Lit le JSON <script id="kx-ex-config"> et calcule le taux PAYE -> RECOIT."""
     soup = BeautifulSoup(html, "html.parser")
     balise = soup.find("script", id="kx-ex-config")
     if balise is None:
@@ -81,12 +89,16 @@ def parser_echange(html):
     serveurs = cfg.get("servers", {})
     if PAYE not in serveurs or RECOIT not in serveurs:
         return None
-    params = cfg.get("params", {})
+    f = taux_echange(serveurs[PAYE], serveurs[RECOIT], cfg["params"])
     return {
+        "taux": math.floor(f * 10000) / 10000,   # affiché par le site (4 décimales, tronqué)
+        "pour_100": round(100 * f * 100) / 100,  # kamas reçus pour 100 M payés
+        "vente_paye": serveurs[PAYE]["sell"],
         "achat_paye": serveurs[PAYE]["buy"],
         "vente_recu": serveurs[RECOIT]["sell"],
-        "fee": params.get("fee"),
-        "k": params.get("k"),
+        "achat_recu": serveurs[RECOIT]["buy"],
+        "fee": cfg["params"]["fee"],
+        "k": cfg["params"]["k"],
     }
 
 
@@ -139,27 +151,17 @@ def resume_vente(p):
     )
 
 
-LIBELLES_ECHANGE = {
-    "achat_paye": f"Achat {PAYE}",
-    "vente_recu": f"Vente {RECOIT}",
-    "fee": "fee",
-    "k": "k",
-}
+def fr(x):
+    """1.0025 -> '1,0025' ; 100.5 -> '100,5'."""
+    return f"{x:.4f}".rstrip("0").rstrip(".").replace(".", ",")
+
+
+def message_echange(ancien, p):
+    return f"1 M {PAYE} → {fr(p['taux'])} M {RECOIT} (avant : {fr(ancien['taux'])})"
 
 
 def resume_echange(p):
-    return (
-        f"{PAYE} -> {RECOIT} | achat {PAYE} {p['achat_paye']} | vente {RECOIT} "
-        f"{p['vente_recu']} | fee {p['fee']} | k {p['k']}"
-    )
-
-
-def differences_echange(ancien, p):
-    return "\n".join(
-        f"{LIBELLES_ECHANGE[c]} : {ancien.get(c)} -> {p[c]}"
-        for c in LIBELLES_ECHANGE
-        if ancien.get(c) != p[c]
-    )
+    return f"1 M {PAYE} -> {fr(p['taux'])} M {RECOIT}"
 
 
 # ---------------------------------------------------------------- une source
@@ -219,11 +221,11 @@ def main():
     e = suivre("echange", URL_ECHANGE, parser_echange, etat, heure)
     if e is not None:
         ancien = etat.get("echange")
-        if ancien is None:
+        if ancien is None or "taux" not in ancien:
             print(f"[{heure}] échange : premier relevé -> {resume_echange(e)}")
-        elif ancien != e:
-            notifier(f"Échange {PAYE} -> {RECOIT} : taux modifié",
-                     f"{differences_echange(ancien, e)}\n{resume_echange(e)}", "currency_exchange")
+        elif ancien["taux"] != e["taux"]:
+            notifier(f"Échange {PAYE} → {RECOIT} : nouveau taux",
+                     message_echange(ancien, e), "currency_exchange")
         else:
             print(f"[{heure}] échange : inchangé -> {resume_echange(e)}")
         etat["echange"] = e
