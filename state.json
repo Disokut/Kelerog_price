@@ -1,22 +1,22 @@
 {
   "vente": {
-    "prix1": 2.6,
-    "prix2": 2.574,
-    "dhs": "28.600",
-    "statut": "Achat"
+    "prix1": 2.5,
+    "prix2": 2.4,
+    "dhs": "27.000",
+    "statut": "Complet"
+  },
+  "echange": {
+    "taux": 0.9,
+    "pour_100": 90.0,
+    "vente_paye": 3.0,
+    "achat_paye": 2.0,
+    "vente_recu": 3.0,
+    "achat_recu": 2.0,
+    "fee": 0.75,
+    "k": 0.8
   },
   "echecs": {
     "vente": 0,
     "echange": 0
-  },
-  "echange": {
-    "taux": 1.0025,
-    "pour_100": 100.26,
-    "vente_paye": 3.93,
-    "achat_paye": 2.741,
-    "vente_recu": 2.94,
-    "achat_recu": 2.172,
-    "fee": 0.75,
-    "k": 0.8
   }
 }
