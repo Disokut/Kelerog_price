@@ -10,9 +10,9 @@
     "echange": 0
   },
   "echange": {
-    "achat_paye": 2.741,
-    "vente_recu": 2.94,
-    "fee": 0.75,
-    "k": 0.8
+    "achat_paye": 2.5,
+    "vente_recu": 2.8,
+    "fee": 0.5,
+    "k": 0.3
   }
 }
