@@ -16,7 +16,7 @@
     "k": 0.8
   },
   "echecs": {
-    "vente": 1,
-    "echange": 1
+    "vente": 0,
+    "echange": 0
   }
 }
