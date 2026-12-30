@@ -18,5 +18,9 @@
   "echecs": {
     "vente": 0,
     "echange": 0
+  },
+  "alertes": {
+    "vente": false,
+    "taux": false
   }
 }
