@@ -1,15 +1,15 @@
 {
   "vente": {
-    "prix1": 2.75,
-    "prix2": 2.722,
-    "dhs": "30.250",
+    "prix1": 2.65,
+    "prix2": 2.624,
+    "dhs": "29.150",
     "statut": "Achat"
   },
   "echange": {
     "taux": 0.9509,
     "pour_100": 95.1,
     "vente_paye": 3.88,
-    "achat_paye": 2.739,
+    "achat_paye": 2.741,
     "vente_recu": 3.06,
     "achat_recu": 2.195,
     "fee": 0.75,
