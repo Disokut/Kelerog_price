@@ -26,6 +26,11 @@ PAYE = "Kelerog"             # échange : serveur que vous payez
 RECOIT = "Tiliwan"           # échange : serveur que vous recevez
 
 ETAT = "state.json"
+# --- Conditions d'alerte (une notification quand la condition DEVIENT vraie) ---
+STATUT_ALERTE = "Achat"   # le site affiche "Achat" (serveur ouvert) ou "Complet"
+SEUIL_PRIX = 2.9          # alerte vente : prix Kelerog >= 2.9 €/M ET statut "Achat"
+SEUIL_TAUX = 1.0          # alerte échange : taux >= 1 (1 M payé -> au moins 1 M reçu)
+
 SEUIL_ECHECS = 3             # nb d'échecs consécutifs avant alerte de panne
 NTFY_TOPIC = os.environ.get("NTFY_TOPIC", "")  # fourni par les Secrets GitHub
 
@@ -199,36 +204,39 @@ def main():
     etat = charger_etat()
     avant = json.dumps(etat, sort_keys=True)
 
-    # --- vente
+    anciennes = etat.get("alertes", {})
+    alertes = {}
+
+    def alerte(nom, condition, titre, message, tag):
+        """Notifie une seule fois quand la condition passe de faux à vrai."""
+        if condition and not anciennes.get(nom):
+            notifier(titre, message, tag)
+        alertes[nom] = bool(condition)
+
+    # --- vente : prix >= seuil ET statut Achat
     p = suivre("vente", URL_VENTE, parser_vente, etat, heure)
     if p is not None:
-        ancien = etat.get("vente")
-        if ancien is None:
-            print(f"[{heure}] vente : premier relevé -> {resume_vente(p)}")
-        elif p["prix1"] > ancien["prix1"]:
-            notifier(f"{SERVEUR} : prix en hausse",
-                     f"{ancien['prix1']}€/M -> {p['prix1']}€/M\n{resume_vente(p)}", "arrow_up")
-        elif p["prix1"] < ancien["prix1"]:
-            notifier(f"{SERVEUR} : prix en baisse",
-                     f"{ancien['prix1']}€/M -> {p['prix1']}€/M\n{resume_vente(p)}", "arrow_down")
-        elif p["prix2"] != ancien["prix2"] or p["statut"] != ancien["statut"]:
-            notifier(f"{SERVEUR} : changement", resume_vente(p), "information_source")
-        else:
-            print(f"[{heure}] vente : inchangé -> {resume_vente(p)}")
+        print(f"[{heure}] vente : {resume_vente(p)}")
+        alerte("vente",
+               p["prix1"] >= SEUIL_PRIX and p["statut"].lower() == STATUT_ALERTE.lower(),
+               f"{SERVEUR} : {p['prix1']} €/M, le site rachète",
+               resume_vente(p), "moneybag")
         etat["vente"] = p
+    elif "vente" in anciennes:
+        alertes["vente"] = anciennes["vente"]  # page illisible : on garde l'état précédent
 
-    # --- échange
+    # --- échange : taux >= seuil
     e = suivre("echange", URL_ECHANGE, parser_echange, etat, heure)
     if e is not None:
-        ancien = etat.get("echange")
-        if ancien is None or "taux" not in ancien:
-            print(f"[{heure}] échange : premier relevé -> {resume_echange(e)}")
-        elif ancien["taux"] != e["taux"]:
-            notifier(f"Échange {PAYE} → {RECOIT} : nouveau taux",
-                     message_echange(ancien, e), "currency_exchange")
-        else:
-            print(f"[{heure}] échange : inchangé -> {resume_echange(e)}")
+        print(f"[{heure}] échange : {resume_echange(e)}")
+        alerte("taux", e["taux"] >= SEUIL_TAUX,
+               f"Échange {PAYE} → {RECOIT} : taux ≥ 1",
+               f"1 M {PAYE} → {fr(e['taux'])} M {RECOIT}", "currency_exchange")
         etat["echange"] = e
+    elif "taux" in anciennes:
+        alertes["taux"] = anciennes["taux"]
+
+    etat["alertes"] = alertes
 
     if json.dumps(etat, sort_keys=True) != avant:
         sauver_etat(etat)
