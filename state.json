@@ -6,11 +6,11 @@
     "statut": "Achat"
   },
   "echange": {
-    "taux": 0.8522,
-    "pour_100": 85.23,
+    "taux": 0.8498,
+    "pour_100": 84.99,
     "vente_paye": 4,
     "achat_paye": 2.85,
-    "vente_recu": 3.52,
+    "vente_recu": 3.53,
     "achat_recu": 2.202,
     "fee": 0.75,
     "k": 0.8
