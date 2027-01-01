@@ -1,8 +1,8 @@
 {
   "vente": {
-    "prix1": 3.0,
-    "prix2": 2.97,
-    "dhs": "33.000",
+    "prix1": 2.78,
+    "prix2": 2.752,
+    "dhs": "30.580",
     "statut": "Achat"
   },
   "echange": {
@@ -20,7 +20,7 @@
     "echange": 0
   },
   "alertes": {
-    "vente": true,
+    "vente": false,
     "taux": false
   }
 }
