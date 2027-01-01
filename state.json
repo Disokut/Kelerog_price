@@ -9,15 +9,15 @@
     "taux": 0.9161,
     "pour_100": 91.62,
     "vente_paye": 4.3,
-    "achat_paye": 2.989,
+    "achat_paye": 3,
     "vente_recu": 3.52,
     "achat_recu": 2.287,
     "fee": 0.75,
     "k": 0.8
   },
   "echecs": {
-    "vente": 1,
-    "echange": 1
+    "vente": 0,
+    "echange": 0
   },
   "alertes": {
     "vente": true,
